@@ -4,9 +4,21 @@ using CSBank.Api.Middleware;
 using CSBank.Application;
 using CSBank.Api.Authentication;
 using CSBank.Application.Models.Auth;
+using Microsoft.AspNetCore.RateLimiting;
 
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.AddFixedWindowLimiter("limiter", limiter =>
+    {
+        limiter.PermitLimit = 5;
+        limiter.QueueLimit = 0;
+        limiter.Window = TimeSpan.FromMinutes(1);
+        limiter.AutoReplenishment = true;
+    });
+});
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddControllers();
@@ -34,6 +46,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
