@@ -6,7 +6,8 @@ namespace CSBank.Infrastructure.Utils;
 public class HelperFactory(IDbConnectionFactory db)
 {
     public async Task<T> TransactionOperationAsync<T>(
-        Func<IDbConnection, IDbTransaction, Task<T>> operation)
+        Func<IDbConnection, IDbTransaction, Task<T>> operation,
+        Func<T, bool>? shouldCommit = null)
     {
         using var connection = await db.CreateConnectionAsync();
 
@@ -16,7 +17,10 @@ public class HelperFactory(IDbConnectionFactory db)
         {
             T result = await operation(connection, transaction);
 
-            transaction.Commit();
+            if (shouldCommit is null || shouldCommit(result))
+                transaction.Commit();
+            else
+                transaction.Rollback();
 
             return result;
         }
