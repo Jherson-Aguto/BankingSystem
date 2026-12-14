@@ -15,6 +15,11 @@ public static class AuthenticationExtensions
         var jwtSection = configuration.GetSection("Jwt");
         var jwtOptions = jwtSection.Get<JwtOptions>();
 
+        if (jwtOptions is null || Encoding.UTF8.GetByteCount(jwtOptions.Secret) < 32 ||
+            string.IsNullOrWhiteSpace(jwtOptions.Issuer) || string.IsNullOrWhiteSpace(jwtOptions.Audience) ||
+            jwtOptions.ExpiryInMinutes <= 0)
+            throw new InvalidOperationException("Configure Jwt issuer, audience, positive expiry and a signing secret of at least 32 bytes.");
+
         services.AddAuthentication(
             JwtBearerDefaults.AuthenticationScheme
         ).AddJwtBearer(
@@ -29,6 +34,7 @@ public static class AuthenticationExtensions
                     ValidIssuer = jwtOptions!.Issuer,
 
                     ValidateLifetime = true,
+                    ClockSkew = TimeSpan.Zero,
 
                     ValidateIssuerSigningKey = true,
                     IssuerSigningKey = new SymmetricSecurityKey(
@@ -38,7 +44,13 @@ public static class AuthenticationExtensions
             }
         );
 
-        services.AddAuthorization();
+        services.AddAuthorizationBuilder().SetDefaultPolicy(
+            new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
+                .RequireAuthenticatedUser()
+                .RequireAssertion(context => Guid.TryParse(
+                    context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value,
+                    out var id) && id != Guid.Empty)
+                .Build());
 
         return services;
     }
