@@ -1,14 +1,16 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace CSBank.Application.Models;
 
 public record RequestDepositDto(
-    string AccountNumber,
-    decimal DepositValue,
-    string? Description,
-    string? ReferenceNumber
+    [Required, RegularExpression("[A-Z]{2}[0-9]{14}")] string AccountNumber,
+    [Money] decimal DepositValue,
+    [MaxLength(500)] string? Description,
+    [MaxLength(100)] string? ReferenceNumber
 );
 
 public record RequestDepositUpperDto(
-    string AccountNumber,
-    decimal DepositValue,
-    string? Description
+    [Required, RegularExpression("[A-Z]{2}[0-9]{14}")] string AccountNumber,
+    [Money] decimal DepositValue,
+    [MaxLength(500)] string? Description
 );
