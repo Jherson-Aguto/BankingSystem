@@ -1,37 +1,65 @@
-@Api_HostAddress = http://localhost:5140
+@base = https://localhost:7137/api
+@email = demo@example.org
+@password = LocalDemoOnly123
 
-### LOGIN
-POST {{Api_HostAddress}}/api/auth/login
-Content-Type: application/x-www-form-urlencoded
-
-email=jherson.dev@gmail.com&password=@Miki1cns21
-
-### ============================================================
-### 2. GET CURRENT USER
-### ============================================================
-
-GET {{Api_HostAddress}}/api/users/me
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjM2NTMyMGMwLTlkMWYtNDRlMy1hZWEzLWUwNjZmMmNjZWUwZiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6ImpoZXJzb24uZGV2QGdtYWlsLmNvbSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IkN1c3RvbWVyIiwiZXhwIjoxNzg2MjEyNTc2LCJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjUxNDAvZGV2ZWxvcG1lbnQiLCJhdWQiOiJodHRwOi8vbG9jYWxob3N0OjUxNDAvYXBpIn0.T_2I_NcSosHn5ZE9isdLirYDBelOGA4lNHOFmKKzxdQ
-
-### ============================================================
-### 5. REFRESH TOKEN
-### ============================================================
-
-POST {{Api_HostAddress}}/api/auth/refresh?email=jherson.dev@gmail.com
+### Register a local demo customer
+POST {{base}}/users
 Content-Type: application/json
 
-"Hz+DOuh97IMvwM1qV17ZBmGFSvv6fhbuQWEfq4MMnwbsqTbU+fjeURKMoGROaut353WM1eg0kP7C4ccv1nkbaQ=="
+{
+  "firstName": "Demo",
+  "lastName": "Customer",
+  "email": "{{email}}",
+  "password": "{{password}}",
+  "phoneNumber": "09123456789",
+  "city": "Manila",
+  "province": "NCR",
+  "country": "PH",
+  "nationality": "Filipino",
+  "birthDate": "1990-01-01"
+}
 
-### ============================================================
-### 6. LOGOUT
-### ============================================================
+### Login
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/x-www-form-urlencoded
 
-POST {{Api_HostAddress}}/api/auth/logout
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjM2NTMyMGMwLTlkMWYtNDRlMy1hZWEzLWUwNjZmMmNjZWUwZiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6ImpoZXJzb24uZGV2QGdtYWlsLmNvbSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IkN1c3RvbWVyIiwiZXhwIjoxNzg2MjEyNTc2LCJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjUxNDAvZGV2ZWxvcG1lbnQiLCJhdWQiOiJodHRwOi8vbG9jYWxob3N0OjUxNDAvYXBpIn0.T_2I_NcSosHn5ZE9isdLirYDBelOGA4lNHOFmKKzxdQ
+email={{email}}&password={{password}}
 
-### ============================================================
-### 7. Get Accounts
-### ============================================================
+### Profile
+GET {{base}}/users/me
+Authorization: Bearer {{login.response.body.$.data[0]}}
 
-GET {{Api_HostAddress}}/api/users/accounts/1
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjM2NTMyMGMwLTlkMWYtNDRlMy1hZWEzLWUwNjZmMmNjZWUwZiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6ImpoZXJzb24uZGV2QGdtYWlsLmNvbSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IkN1c3RvbWVyIiwiZXhwIjoxNzg4NzU4MjU4LCJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjUxNDAvZGV2ZWxvcG1lbnQiLCJhdWQiOiJodHRwOi8vbG9jYWxob3N0OjUxNDAvYXBpIn0.Laou6MQawbw6TFOUvZlbNpB89pnXlA6c9_IYgO05fN4
+### Open an account
+# @name account
+POST {{base}}/users/accounts?currency=PHP&accountType=Savings
+Authorization: Bearer {{login.response.body.$.data[0]}}
+
+### List accounts
+GET {{base}}/users/accounts/1
+Authorization: Bearer {{login.response.body.$.data[0]}}
+
+### Simulate a deposit
+POST {{base}}/deposits
+Authorization: Bearer {{login.response.body.$.data[0]}}
+Content-Type: application/json
+
+{
+  "accountNumber": "{{account.response.body.$.data.accountNumber}}",
+  "depositValue": 100
+}
+
+### Read account history
+GET {{base}}/histories/{{account.response.body.$.data.id}}?pageNumber=1
+Authorization: Bearer {{login.response.body.$.data[0]}}
+
+### Rotate the refresh token
+# @name refresh
+POST {{base}}/auth/refresh?email={{email}}
+Content-Type: application/json
+
+"{{login.response.body.$.data[1]}}"
+
+### Logout
+POST {{base}}/auth/logout
+Authorization: Bearer {{refresh.response.body.$.data[0]}}
