@@ -21,6 +21,9 @@ public class ExceptionHandler(
 
         var (statusCode, clientMessage) = exception switch
         {
+            Npgsql.PostgresException { SqlState: "23505" } or
+            Microsoft.EntityFrameworkCore.DbUpdateException { InnerException: Npgsql.PostgresException { SqlState: "23505" } }
+                => (StatusCodes.Status409Conflict, "A record with these details already exists."),
             NotFoundException => (StatusCodes.Status404NotFound, exception.Message),
             ValidationException => (StatusCodes.Status400BadRequest, exception.Message),
             ConflictException => (StatusCodes.Status409Conflict, exception.Message),
