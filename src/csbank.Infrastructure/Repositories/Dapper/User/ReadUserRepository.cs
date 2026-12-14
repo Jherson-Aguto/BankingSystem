@@ -10,7 +10,7 @@ public class ReadUserRepository(
     HelperFactory db)
     : IReadUserRepository
 {
-    public async Task<UserDetailsDto?> ByIdAsync(Guid id)
+    public async Task<UserDetailsDto?> ByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         return await db.OperationAsync(
             async (connection) =>
@@ -19,10 +19,9 @@ public class ReadUserRepository(
                         CustomerDto,
                         PrivateInfoDto,
                         UserDetailsDto>
-                            (ReadUser.ById,
+                            (new CommandDefinition(ReadUser.ById, new { id }, commandTimeout: 30, cancellationToken: cancellationToken),
                             (CustomerDto, PrivateInfoDto) =>
                                 new UserDetailsDto(CustomerDto, PrivateInfoDto),
-                            new { id },
                             splitOn: "CustomerId"))
                         .SingleOrDefault();
 

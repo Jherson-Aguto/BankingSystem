@@ -13,7 +13,7 @@ public class ReadUserController(IReadUserService readUser) : ControllerBase
 {
     [Authorize]
     [HttpGet("me")]
-    public async Task<IActionResult> MeAsync()
+    public async Task<IActionResult> MeAsync(CancellationToken cancellationToken)
     {
         Guid userId = Guid.Parse(
             User.FindFirstValue(ClaimTypes.NameIdentifier)!
@@ -21,7 +21,7 @@ public class ReadUserController(IReadUserService readUser) : ControllerBase
 
         string role = User.FindFirstValue(ClaimTypes.Role)!;
 
-        UserDetailsDto? user = await readUser.ByIdAsync(userId);
+        UserDetailsDto? user = await readUser.ByIdAsync(userId, cancellationToken);
 
         if (user is null)
             throw new NotFoundException(
