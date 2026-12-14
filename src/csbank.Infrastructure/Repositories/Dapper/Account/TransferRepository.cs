@@ -9,7 +9,7 @@ namespace CSBank.Infrastructure.Repositories.Dapper;
 
 public class TransferFundRepository(HelperFactory db) : ITransferFundRepository
 {
-    public async Task<TransactionsDto?> TransferFund(
+    public async Task<TransactionDto?> TransferFund(
         RequestTransferDto requestTransferDto,
         string ReferenceNumber,
         Guid customerId,
@@ -18,22 +18,21 @@ public class TransferFundRepository(HelperFactory db) : ITransferFundRepository
         return await db.TransactionOperationAsync(
             async (connection, transaction) =>
             {
+                var parameters = new DynamicParameters(
+                    MapAccount.ToParameters(requestTransferDto, ReferenceNumber));
+                parameters.Add("customerId", customerId);
+
                 var command = new CommandDefinition(
                     commandText: TransferQuery.Transfer,
-                    parameters: (MapAccount.ToParameters(requestTransferDto, ReferenceNumber), customerId),
+                    parameters: parameters,
                     transaction: transaction,
                     commandTimeout: 60,
                     cancellationToken: cancellationToken
                 );
 
-                var results = (await connection.QueryAsync<TransactionDto, TransactionDto, TransactionsDto>(
-                    command,
-                    (TransactionDto transactionDtoOut, TransactionDto transactionDtoIn) =>
-                         new TransactionsDto(transactionDtoOut, transactionDtoIn),
-                    splitOn: "id")).SingleOrDefault();
-
-                return results;
-            }
+                return await connection.QuerySingleOrDefaultAsync<TransactionDto>(command);
+            },
+            shouldCommit: result => result is not null
         );
     }
 }

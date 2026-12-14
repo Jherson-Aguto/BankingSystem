@@ -9,7 +9,7 @@ public class TransferFundService(
     ITransferFundRepository fundRepository,
     AccountDomainService domainService) : ITransferFundService
 {
-    public async Task<TransactionsDto?> TransferFund(
+    public async Task<TransactionDto?> TransferFund(
         RequestTransferDto requestTransferDto,
         Guid customerId,
         CancellationToken cancellationToken)

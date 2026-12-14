@@ -23,13 +23,13 @@ public class TransferController(ITransferFundService fundService) : ControllerBa
 
         Guid customerId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-        TransactionsDto? result = await fundService.TransferFund(requestTransferDto, customerId, cancellationToken);
+        TransactionDto? result = await fundService.TransferFund(requestTransferDto, customerId, cancellationToken);
 
         if (result is null)
             throw new NotFoundException("Failed to transfer funds.");
 
         return Ok(
-            ApiResponse<TransactionsDto>.Ok(
+            ApiResponse<TransactionDto>.Ok(
                 success: true,
                 data: result
             )

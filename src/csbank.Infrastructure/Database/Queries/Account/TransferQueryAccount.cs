@@ -6,19 +6,16 @@ public sealed class TransferQuery
     """
     WITH locked_account AS (
         SELECT
-            ad.id,
-            ad.customer_id,
-            ad.balance
-        FROM users.customer_details cd
-        JOIN
-            accounts.account_details ad
-        ON cd.id = ad.customer_id
+            ad.id, ad.currency
+        FROM accounts.account_details ad
         WHERE
-            ad.account_number IN (@AccountNumber, @RecipientAccountNumber)
+            ad.account_status = 'Active'
+        AND ((ad.account_number = @AccountNumber AND ad.customer_id = @customerId)
+          OR (ad.account_number = @RecipientAccountNumber AND ad.balance + @TransferFundValue < 100000000))
         AND @TransferFundValue > 0
         AND @AccountNumber <> @RecipientAccountNumber
         ORDER BY ad.id ASC
-        FOR UPDATE
+        FOR UPDATE OF ad
     ),
     transfer_out AS (
         UPDATE accounts.account_details ad
@@ -30,6 +27,7 @@ public sealed class TransferQuery
         AND la.id = ad.id
         AND ad.balance >= @TransferFundValue
         AND ad.customer_id = @customerId
+        AND (SELECT COUNT(*) FROM locked_account WHERE currency = ad.currency) = 2
         RETURNING
             ad.balance,
             ad.id,
@@ -42,7 +40,6 @@ public sealed class TransferQuery
         FROM transfer_out AS t_o
         WHERE
             ad.account_number = @RecipientAccountNumber
-        AND t_o IS NOT NULL
         RETURNING
             ad.balance,
             ad.id
@@ -68,8 +65,6 @@ public sealed class TransferQuery
             @Description
         FROM
             transfer_out AS t_o
-        CROSS JOIN locked_account AS la
-        WHERE la.id = t_o.id
         RETURNING *
     ),
     transaction_transfer_in AS (
@@ -93,8 +88,6 @@ public sealed class TransferQuery
             @Description
         FROM
             transfer_in AS ti
-        CROSS JOIN locked_account AS la
-        WHERE la.id = ti.id
         RETURNING *
     ),
     recorded_audit AS (
@@ -118,14 +111,12 @@ public sealed class TransferQuery
             ),
             jsonb_build_object(
                 'balance', t_o.balance,
-                'Recipient balance', ti.balance            
+                'Recipient balance', ti.balance
             )
         FROM
             transaction_transfer_out AS tto
         CROSS JOIN transfer_out AS t_o
         CROSS JOIN transfer_in AS ti
-        WHERE ti.id IS NOT NULL
-        AND t_o.id IS NOT NULL
     )
     SELECT
         tto.id,
@@ -136,16 +127,7 @@ public sealed class TransferQuery
         tto.balance_after AS BalanceAfter,
         tto.reference_number AS ReferenceNumber,
         tto.description,
-        tto.created_at AS CreatedAt,
-        tti.id,
-        tti.account_id AS AccountId,
-        tti.transaction_type::text AS Transactiontype,
-        tti.amount,
-        tti.balance_before AS BalanceBefore,
-        tti.balance_after AS BalanceAfter,
-        tti.reference_number AS ReferenceNumber,
-        tti.description,
-        tti.created_at AS CreatedAt
+        tto.created_at AS CreatedAt
     FROM transaction_transfer_out AS tto
     CROSS JOIN transaction_transfer_in AS tti
     """;

@@ -4,7 +4,7 @@ namespace CSBank.Application.Interfaces.IRepositories;
 
 public interface ITransferFundRepository
 {
-    Task<TransactionsDto?> TransferFund(
+    Task<TransactionDto?> TransferFund(
         RequestTransferDto requestTransferDto,
         string ReferenceNumber,
         Guid customerId,
