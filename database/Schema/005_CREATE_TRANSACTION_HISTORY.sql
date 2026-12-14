@@ -19,4 +19,4 @@ CREATE TABLE IF NOT EXISTS transactions.transaction_history(
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-ROLLBACK;
+COMMIT;
