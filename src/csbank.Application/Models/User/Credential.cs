@@ -8,7 +8,7 @@ public record UserCredentials(
     DateTime CreatedAt,
     string Role,
     DateTime ExpiresAt,
-    DateTime RevokedAt
+    DateTime? RevokedAt
 );
 
 public sealed record UserClaimsDto
