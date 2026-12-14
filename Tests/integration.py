@@ -72,3 +72,7 @@ assert receipt["balanceAfter"] == 70 and "transactionDtoIn" not in receipt
 for token, account, balance in [(a, sender, 70), (b, recipient, 30)]:
     accounts = call("users/accounts/1", token, method="GET")["data"]
     assert len(accounts) == 1 and accounts[0]["balance"] == balance
+    path = f"histories/{account['id']}?pageNumber=1"
+    assert call(path, token, method="GET")["data"][0]["balanceAfter"] == balance
+    call(path, b if token == a else a, 404, "GET")
+assert sql("SELECT count(*) FROM transactions.transaction_history") == "3"
