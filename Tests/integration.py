@@ -29,3 +29,7 @@ def sql(statement):
 
 
 assert client.get(http + "/api/users/me", timeout=5).status_code == 400
+for origin in ("https://client.example", "https://other.example"):
+    response = client.options(https + "/api/users", headers={
+        "Origin": origin, "Access-Control-Request-Method": "POST"}, timeout=5)
+    assert response.headers.get("Access-Control-Allow-Origin") == (origin if "client" in origin else None)
