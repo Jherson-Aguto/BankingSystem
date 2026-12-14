@@ -69,3 +69,6 @@ call("transfers", a, 404, json=transfer)
 sql("UPDATE accounts.account_details SET currency = 'PHP' WHERE id = '%s'" % recipient["id"])
 receipt = call("transfers", a, json=transfer)["data"]
 assert receipt["balanceAfter"] == 70 and "transactionDtoIn" not in receipt
+for token, account, balance in [(a, sender, 70), (b, recipient, 30)]:
+    accounts = call("users/accounts/1", token, method="GET")["data"]
+    assert len(accounts) == 1 and accounts[0]["balance"] == balance
