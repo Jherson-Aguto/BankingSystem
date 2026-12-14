@@ -50,3 +50,6 @@ def customer(email, kind):
 
 a, refresh, sender = customer("first@example.org", "Savings")
 b, other_refresh, recipient = customer("second@example.org", "Checking")
+call("users", a, method="PATCH", json={"id": recipient["customerId"], "city": "Cebu"})
+assert call("users/me", a, method="GET")["response"]["data"]["privateInfoDto"]["city"] == "Cebu"
+assert call("users/me", b, method="GET")["response"]["data"]["privateInfoDto"]["city"] == "Manila"
