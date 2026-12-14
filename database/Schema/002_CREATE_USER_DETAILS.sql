@@ -20,4 +20,4 @@ CREATE TABLE IF NOT EXISTS Users.Private_Information(
     birth_date DATE NOT NULL CHECK(birth_date <= CURRENT_DATE)
 );
 
-ROLLBACK; --change it to COMMIT if you want to run and save it into your database
+COMMIT;
