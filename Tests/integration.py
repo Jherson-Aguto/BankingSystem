@@ -67,3 +67,5 @@ call("transfers", a, 404, json=transfer)
 sql("UPDATE accounts.account_details SET account_status = 'Active', currency = 'USD' WHERE id = '%s'" % recipient["id"])
 call("transfers", a, 404, json=transfer)
 sql("UPDATE accounts.account_details SET currency = 'PHP' WHERE id = '%s'" % recipient["id"])
+receipt = call("transfers", a, json=transfer)["data"]
+assert receipt["balanceAfter"] == 70 and "transactionDtoIn" not in receipt
