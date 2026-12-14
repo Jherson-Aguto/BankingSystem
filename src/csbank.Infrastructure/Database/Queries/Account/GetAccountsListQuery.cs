@@ -15,6 +15,7 @@ public sealed class GetListQuery
         account_status::text AS AccountStatus
     FROM accounts.account_details
     WHERE customer_id = @id
+    ORDER BY created_at DESC, id DESC
     OFFSET @offset
     LIMIT @pageSize
     """;
