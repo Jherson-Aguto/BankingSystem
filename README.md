@@ -36,6 +36,10 @@ Send the refresh token as a JSON string and replace both tokens after each refre
 A new login replaces the previous refresh token. Logout revokes refresh access.
 Issued access tokens remain valid until expiry.
 
+Use three-letter currency codes and amounts with up to four decimal places. Pages start at 1.
+Transfers return the sender's transaction only. Deposits simulate funding for learning purposes.
+This project is unsuitable for real funds.
+
 # Project Status
 
 **Current Phase**
