@@ -4,20 +4,21 @@ using CSBank.Api.Middleware;
 using CSBank.Application;
 using CSBank.Api.Authentication;
 using CSBank.Application.Models.Auth;
-using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
 
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRateLimiter(options =>
 {
-    options.AddFixedWindowLimiter("limiter", limiter =>
-    {
-        limiter.PermitLimit = 5;
-        limiter.QueueLimit = 0;
-        limiter.Window = TimeSpan.FromMinutes(1);
-        limiter.AutoReplenishment = true;
-    });
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("public", context => RateLimitPartition.GetFixedWindowLimiter(
+        (context.Connection.RemoteIpAddress, context.GetEndpoint()?.DisplayName),
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 5,
+            Window = TimeSpan.FromMinutes(1)
+        }));
 });
 
 builder.Services.AddEndpointsApiExplorer();
@@ -46,6 +47,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
