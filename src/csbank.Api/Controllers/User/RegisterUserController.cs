@@ -9,6 +9,7 @@ namespace CSBank.Api.Controllers;
 [Route("api/users")]
 public class RegisterUserController(IRegisterCustomerService _register) : ControllerBase
 {
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("public")]
     [HttpPost("")]
     public async Task<IActionResult> Register([FromBody] RequestUserDetailsDto requestUserDetailsDto, CancellationToken cancellationToken)
     {
