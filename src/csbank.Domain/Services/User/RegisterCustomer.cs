@@ -17,7 +17,7 @@ public class UserDomainService
         DateTime today = DateTime.Today;
         int age = today.Year - birthDate.Year;
 
-        if (today < birthDate.AddYears(age))
+        if (today < birthDate.Date.AddYears(age))
             age--;
 
         return age;
