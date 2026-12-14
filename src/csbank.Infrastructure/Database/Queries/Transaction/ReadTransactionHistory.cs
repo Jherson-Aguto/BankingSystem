@@ -15,29 +15,11 @@ public sealed class ReadTransactionHistory
         th.description,
         th.created_at AS CreatedAt
     FROM transactions.transaction_history th
-    JOIN users.user_credentials uc
+    JOIN accounts.account_details ad ON ad.id = th.account_id
     WHERE account_id = @AccountId
-    AND uc.user_id = @customerId
-    ORDER BY created_at DESC
+    AND ad.customer_id = @customerId
+    ORDER BY th.created_at DESC, th.id DESC
     OFFSET @offSet
     LIMIT @pageSize
-    """;
-
-    public const string Query =
-   """
-    SELECT
-        id,
-        account_id AS AccountId,
-        transaction_type::transactions.transaction_types AS TransactionType,
-        amount,
-        balance_before AS BalanceBefore,
-        balance_after As BalanceAfter,
-        reference_number AS ReferenceNumber,
-        description,
-        created_at AS CreatedAt
-    FROM transactions.transaction_history
-    WHERE account_id = @AccountId
-    AND created_at > 
-    LIMIT 10
     """;
 }
