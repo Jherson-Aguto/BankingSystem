@@ -36,3 +36,17 @@ for origin in ("https://client.example", "https://other.example"):
 
 call("users/me", status=401, method="GET")
 call("users", status=400, json={})
+
+
+def customer(email, kind):
+    credentials = dict(email=email, password="Demo-only-123")
+    call("users", json=dict(**credentials, firstName="Test", lastName="Customer",
+                            birthDate="1990-01-01", city="Manila", province="NCR",
+                            country="PH", nationality="Filipino", phoneNumber="09123456789"))
+    token, refresh = call("auth/login", data=credentials)["data"]
+    account = call("users/accounts?currency=PHP&accountType=" + kind, token)["data"]
+    return token, refresh, account
+
+
+a, refresh, sender = customer("first@example.org", "Savings")
+b, other_refresh, recipient = customer("second@example.org", "Checking")
