@@ -1,4 +1,3 @@
-using System.Collections;
 using CSBank.Application.Interfaces.IRepositories;
 using CSBank.Application.Models;
 using CSBank.Infrastructure.Database.Queries;
@@ -16,12 +15,12 @@ public class GetTransactionHistoryRepository(
         Guid accountId,
         int offSet,
         int pageSize,
-        Guid customerId)
+        Guid customerId, CancellationToken cancellationToken)
     {
         return await db.OperationAsync(
             async (connection) =>
             {
-                return await connection.QueryAsync<TransactionDto?>(
+                return await connection.QueryAsync<TransactionDto?>(new CommandDefinition(
                       ReadTransactionHistory.QueryOffSet,
                       new
                       {
@@ -29,8 +28,7 @@ public class GetTransactionHistoryRepository(
                           offSet,
                           pageSize,
                           customerId
-                      }
-                  );
+                      }, commandTimeout: 30, cancellationToken: cancellationToken));
             }
         );
     }

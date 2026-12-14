@@ -11,14 +11,14 @@ public class ReadTransactionHistory(
     public async Task<IEnumerable<TransactionDto?>?> ReadTransactionHistoryAsync(
        Guid accountid,
        Guid customerId,
-       int pageNumber
+       int pageNumber, CancellationToken cancellationToken
    )
     {
         const int pageSize = 10;
 
         int offSet = (pageNumber - 1) * pageSize;
 
-        var results = await getTransaction.GetTransactionAsync(accountid, offSet, pageSize, customerId);
+        var results = await getTransaction.GetTransactionAsync(accountid, offSet, pageSize, customerId, cancellationToken);
 
         if (!results!.Any())
             return null;

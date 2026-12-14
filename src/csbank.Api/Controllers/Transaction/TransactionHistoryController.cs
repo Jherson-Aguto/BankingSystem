@@ -17,15 +17,15 @@ public class TransactionHistory(
     [HttpGet("{accountId:guid}")]
     public async Task<IActionResult> ReadTransactionHistoryAsync(
         [FromRoute] Guid accountId,
-        [FromQuery] int pageNumber
+        [FromQuery] int pageNumber, CancellationToken cancellationToken
     )
     {
-        if (pageNumber < 1)
-            throw new ValidationException("Page number must be greater than 1");
+        if (pageNumber is < 1 or > (int.MaxValue / 10 + 1))
+            throw new ValidationException("Invalid page number");
 
         Guid customerId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-        var results = await readTransaction.ReadTransactionHistoryAsync(accountId, customerId, pageNumber);
+        var results = await readTransaction.ReadTransactionHistoryAsync(accountId, customerId, pageNumber, cancellationToken);
 
         if (results is null)
             throw new NotFoundException("No transaction histories found");

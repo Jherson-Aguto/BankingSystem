@@ -7,6 +7,6 @@ public interface IGetTransactionHistoryRepository
     Task<IEnumerable<TransactionDto?>?> GetTransactionAsync(
         Guid accountId,
         int offSet,
-        int pageNumber,
-        Guid customerId);
+        int pageSize,
+        Guid customerId, CancellationToken cancellationToken);
 }
