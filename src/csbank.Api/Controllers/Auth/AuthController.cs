@@ -10,19 +10,20 @@ namespace CSBank.Api.Controllers;
 [Route("api/auth")]
 public class AuthController(IAuthService authService) : ControllerBase
 {
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("public")]
     [HttpPost("login")]
     public async Task<IActionResult> LoginAsync(
-        [FromForm] string email, 
-        [FromForm] string password, 
+        [FromForm, System.ComponentModel.DataAnnotations.EmailAddress, System.ComponentModel.DataAnnotations.MaxLength(254)] string email,
+        [FromForm, CSBank.Application.Models.PasswordLength] string password,
         CancellationToken cancellationToken)
     {
         if (email is null || password is null)
-            throw new NotFoundException("Email and Password is required");
+            throw new ValidationException("Email and Password is required");
 
         (string? a, string? b) = await authService.LoginAsync(email, password, cancellationToken);
 
         if (a is null || b is null)
-            throw new ValidationException("Invalid email or password!");
+            throw new UnauthorizedException("Invalid email or password!");
 
         string accessToken = a;
         string refreshToken = b;
@@ -38,9 +39,9 @@ public class AuthController(IAuthService authService) : ControllerBase
     [HttpPost("logout")]
     public async Task<IActionResult> LogoutAsync(CancellationToken cancellationToken)
     {
-        string email = User.FindFirstValue(ClaimTypes.Email)!;
+        Guid userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-        bool verdict = await authService.LogoutAsync(email, cancellationToken);
+        bool verdict = await authService.LogoutAsync(userId, cancellationToken);
 
         if (!verdict)
             throw new UnauthorizedException("You must be logged in to do that.");
@@ -53,19 +54,20 @@ public class AuthController(IAuthService authService) : ControllerBase
         );
     }
 
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("public")]
     [HttpPost("refresh")]
     public async Task<IActionResult> RefreshTokenAsync(
-        [FromBody] string refreshToken, 
-        [FromQuery] string email,
+        [FromBody, System.ComponentModel.DataAnnotations.MaxLength(128)] string refreshToken,
+        [FromQuery, System.ComponentModel.DataAnnotations.EmailAddress, System.ComponentModel.DataAnnotations.MaxLength(254)] string email,
         CancellationToken cancellationToken)
     {
-        string? result = await authService.RefreshTokenAsync(email, refreshToken, cancellationToken);
+        var result = await authService.RefreshTokenAsync(email, refreshToken, cancellationToken);
 
         if (result is null)
             throw new UnauthorizedException("Session expired.");
 
         return Ok(
-            ApiResponse<string>.Ok(
+            ApiResponse<string[]>.Ok(
                 success: true,
                 data: result
             )

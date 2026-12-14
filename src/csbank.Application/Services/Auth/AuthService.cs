@@ -36,29 +36,25 @@ public class AuthService(
         string accessToken = createToken.CreateAccessTokenAsync(userClaims);
         string refreshToken = createToken.CreateRefreshTokenAsync();
 
-        //save refresh token hash
         string refreshTokenHash = createToken.ConvertToHash(refreshToken);
-        await saveRefreshToken.SaveRefreshTokenAsync(
+        bool saved = await saveRefreshToken.SaveRefreshTokenAsync(
             refreshTokenHash,
             result.UserId,
             cancellationToken);
 
+        if (!saved) return (null, null);
+
         return (accessToken: accessToken, refreshToken: refreshToken);
     }
 
-    public async Task<bool> LogoutAsync(string email, CancellationToken cancellationToken)
+    public async Task<bool> LogoutAsync(Guid userId, CancellationToken cancellationToken)
     {
-        UserCredentials? user = await readUser.ByEmailAsync(email, cancellationToken);
-
-        if (user is null)
-            return false;
-
-        await revoke.RevokeRefreshTokenAsync(user.UserId, cancellationToken);
+        await revoke.RevokeRefreshTokenAsync(userId, cancellationToken);
 
         return true;
     }
 
-    public async Task<string?> RefreshTokenAsync(
+    public async Task<string[]?> RefreshTokenAsync(
         string email,
         string refreshToken,
         CancellationToken cancellationToken)
@@ -79,6 +75,10 @@ public class AuthService(
             Role: user.Role
         );
 
-        return createToken.CreateAccessTokenAsync(userClaims);
+        string next = createToken.CreateRefreshTokenAsync();
+        bool rotated = await saveRefreshToken.SaveRefreshTokenAsync(
+            createToken.ConvertToHash(next), user.UserId, cancellationToken, refreshTokenHash);
+
+        return rotated ? [createToken.CreateAccessTokenAsync(userClaims), next] : null;
     }
 }

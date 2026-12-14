@@ -9,12 +9,13 @@ public class SaveRefreshTokenRepository(
     HelperFactory db
 ) : ISaveRefreshTokenRepository
 {
-    public async Task SaveRefreshTokenAsync(
+    public async Task<bool> SaveRefreshTokenAsync(
         string refreshTokenHash,
         Guid userId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string? expectedHash = null)
     {
-        await db.TransactionOperationAsync(
+        return await db.TransactionOperationAsync(
             async (connection, transaction) =>
             {
 
@@ -24,6 +25,7 @@ public class SaveRefreshTokenRepository(
                     new
                     {
                         refreshTokenHash,
+                        expectedHash,
                         userId
                     },
                     transaction: transaction,
@@ -31,7 +33,7 @@ public class SaveRefreshTokenRepository(
                     commandTimeout: 30
                 );
 
-                return await connection.QueryAsync<int>(command);
+                return await connection.QuerySingleAsync<bool>(command);
             }
         );
     }

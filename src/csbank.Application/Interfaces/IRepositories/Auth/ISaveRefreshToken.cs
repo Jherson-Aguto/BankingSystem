@@ -2,8 +2,9 @@ namespace CSBank.Application.Interfaces.IRepositories;
 
 public interface ISaveRefreshTokenRepository
 {
-    Task SaveRefreshTokenAsync(
+    Task<bool> SaveRefreshTokenAsync(
         string refreshTokenHash,
         Guid userId,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        string? expectedHash = null);
 }

@@ -7,8 +7,8 @@ public interface IAuthService
         string email,
         string password,
         CancellationToken cancellationToken);
-    Task<bool> LogoutAsync(string email, CancellationToken cancellationToken);
-    Task<string?> RefreshTokenAsync(
+    Task<bool> LogoutAsync(Guid userId, CancellationToken cancellationToken);
+    Task<string[]?> RefreshTokenAsync(
         string email,
         string refreshToken,
         CancellationToken cancellationToken);
