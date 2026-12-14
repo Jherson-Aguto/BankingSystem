@@ -51,16 +51,16 @@ public record UserDetailsDto(
 );
 
 public record RequestUserDetailsDto(
-    string FirstName,
-    string LastName,
-    string? Suffix,
+    [Required, StringLength(100, MinimumLength = 2)] string FirstName,
+    [Required, StringLength(100, MinimumLength = 2)] string LastName,
+    [MaxLength(100)] string? Suffix,
     char? MiddleInitial,
-    string Password,
-    string Email,
-    string PhoneNumber,
-    string City,
-    string Province,
-    string Country,
-    string Nationality,
-    DateTime BirthDate
+    [Required, MinLength(8), PasswordLength] string Password,
+    [Required, EmailAddress, MaxLength(254)] string Email,
+    [Required, Phone, MaxLength(100)] string PhoneNumber,
+    [Required, MaxLength(100)] string City,
+    [Required, MaxLength(100)] string Province,
+    [Required, MaxLength(100)] string Country,
+    [Required, MaxLength(100)] string Nationality,
+    [Adult] DateTime BirthDate
 );
