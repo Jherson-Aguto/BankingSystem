@@ -18,6 +18,7 @@ public class RevokeRefreshTokenRepository(
                     commandText: RevokeRefreshTokenQuery.Revoke,
                     parameters: new { userId },
                     transaction: transaction,
+                    cancellationToken: cancellationToken,
                     commandTimeout: 30
                 );
 
