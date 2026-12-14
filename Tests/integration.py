@@ -53,3 +53,8 @@ b, other_refresh, recipient = customer("second@example.org", "Checking")
 call("users", a, method="PATCH", json={"id": recipient["customerId"], "city": "Cebu"})
 assert call("users/me", a, method="GET")["response"]["data"]["privateInfoDto"]["city"] == "Cebu"
 assert call("users/me", b, method="GET")["response"]["data"]["privateInfoDto"]["city"] == "Manila"
+call("users/accounts/0", a, 400, "GET")
+deposit = dict(accountNumber=sender["accountNumber"], depositValue=100)
+call("deposits", b, 404, json=deposit)
+call("deposits", a, 400, json={**deposit, "depositValue": 0.00001})
+call("deposits", a, json=deposit)
