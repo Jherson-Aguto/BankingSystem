@@ -82,3 +82,6 @@ assert rotated != refresh
 call(path, status=401, json=refresh)
 call("auth/logout", access)
 call(path, status=401, json=rotated)
+sql("UPDATE users.user_credentials SET expires_at = CURRENT_TIMESTAMP")
+call("auth/refresh?email=second@example.org", status=401, json=other_refresh)
+assert sql("SELECT count(*) FROM audit.audit_logs WHERE entity_name = 'Transaction'") == "2"
