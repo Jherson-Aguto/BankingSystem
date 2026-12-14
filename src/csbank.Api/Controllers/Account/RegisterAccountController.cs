@@ -17,15 +17,15 @@ public class RegisterAccountsController(
     [Authorize]
     [HttpPost("accounts")]
     public async Task<IActionResult> DetailsAsync(
-        [FromQuery] string currency,
-        [FromQuery] AccountTypes accountType,
+        [FromQuery, System.ComponentModel.DataAnnotations.RegularExpression("^[A-Za-z]{3}$")] string currency,
+        [FromQuery, Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired] AccountTypes accountType,
         CancellationToken cancellationToken)
     {
         Guid id = Guid.Parse(
           User.FindFirstValue(ClaimTypes.NameIdentifier)!
         );
 
-        AccountDto? data = await registerAccounts.DetailsAsync(id, currency, accountType, cancellationToken);
+        AccountDto? data = await registerAccounts.DetailsAsync(id, currency.ToUpperInvariant(), accountType, cancellationToken);
 
         if (data is null)
             throw new NotFoundException("Failed to register account.");
