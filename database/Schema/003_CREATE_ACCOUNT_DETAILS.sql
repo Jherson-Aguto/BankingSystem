@@ -32,4 +32,4 @@ CREATE TABLE IF NOT EXISTS accounts.savings_account(
     fees NUMERIC(12, 4) CHECK(fees >= 0)
 );
 
-ROLLBACK;
+COMMIT;
