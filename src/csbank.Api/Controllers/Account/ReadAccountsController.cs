@@ -17,8 +17,8 @@ public class ReadAccountsController(
     [HttpGet("accounts/{pageNumber}")]
     public async Task<IActionResult> ReadAccountsAsync([FromRoute] int pageNumber, CancellationToken cancellationToken)
     {
-        if (pageNumber < 0)
-            throw new ValidationException("Page number must be greater than 0");
+        if (pageNumber is < 1 or > (int.MaxValue / 10 + 1))
+            throw new ValidationException("Invalid page number");
 
         Guid id = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
