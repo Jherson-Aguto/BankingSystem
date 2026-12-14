@@ -29,6 +29,13 @@ issuer, audience and 15-minute expiry. Other environments require `Jwt__Issuer`,
 on Kestrel, including the connection from any reverse proxy. Keep signing keys stable in
 a secret store and rotate any previously committed credentials.
 
+Register with JSON at `POST /api/users`, then submit form fields `email` and `password`
+to `POST /api/auth/login`. Use the access token as a bearer token. Login and
+`POST /api/auth/refresh?email=...` both return `data: [accessToken, refreshToken]`.
+Send the refresh token as a JSON string and replace both tokens after each refresh.
+A new login replaces the previous refresh token. Logout revokes refresh access.
+Issued access tokens remain valid until expiry.
+
 # Project Status
 
 **Current Phase**
