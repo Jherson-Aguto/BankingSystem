@@ -19,6 +19,7 @@ public class SaveUserRepository(
                     commandText: SaveUser.DetailsAndPrivateInformation,
                     parameters: requestUserDetailsDto,
                     transaction: transaction,
+                    cancellationToken: cancellationToken,
                     commandTimeout: 30
                 );
 
