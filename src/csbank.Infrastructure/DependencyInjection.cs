@@ -35,7 +35,8 @@ public static class DependencyInjection
         services.AddScoped<HelperFactory>();
 
         //connection
-        var connectionString = configuration.GetConnectionString("DefaultConnection");
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("Configure ConnectionStrings:DefaultConnection.");
         var builder = new NpgsqlDataSourceBuilder(connectionString);
         EnumConfiguration.Configure(builder);
         var dataSource = builder.Build();
