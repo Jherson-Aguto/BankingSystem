@@ -18,7 +18,8 @@ public class DepositRepository(HelperFactory db) : IDepositRepository
            {
                var command = new CommandDefinition(
                    commandText: DepositQuery.Deposit,
-                   parameters: (requestDepositDto, customerId),
+                   parameters: new { requestDepositDto.AccountNumber, requestDepositDto.DepositValue,
+                       requestDepositDto.Description, requestDepositDto.ReferenceNumber, customerId },
                    transaction: transaction,
                    cancellationToken: cancellationToken,
                    commandTimeout: 60
