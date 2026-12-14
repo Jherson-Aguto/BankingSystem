@@ -76,3 +76,9 @@ for token, account, balance in [(a, sender, 70), (b, recipient, 30)]:
     assert call(path, token, method="GET")["data"][0]["balanceAfter"] == balance
     call(path, b if token == a else a, 404, "GET")
 assert sql("SELECT count(*) FROM transactions.transaction_history") == "3"
+path = "auth/refresh?email=first@example.org"
+access, rotated = call(path, json=refresh)["data"]
+assert rotated != refresh
+call(path, status=401, json=refresh)
+call("auth/logout", access)
+call(path, status=401, json=rotated)
