@@ -33,3 +33,6 @@ for origin in ("https://client.example", "https://other.example"):
     response = client.options(https + "/api/users", headers={
         "Origin": origin, "Access-Control-Request-Method": "POST"}, timeout=5)
     assert response.headers.get("Access-Control-Allow-Origin") == (origin if "client" in origin else None)
+
+call("users/me", status=401, method="GET")
+call("users", status=400, json={})
