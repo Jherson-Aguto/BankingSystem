@@ -8,6 +8,27 @@ The goal is not simply to build a banking application, but to understand **why e
 
 ---
 
+## Run locally
+
+Install the .NET 10 SDK, PostgreSQL and OpenSSL. Follow [database setup](database/README.md)
+once, then run these commands from the repository root on Linux with local peer authentication.
+Adjust the socket path and username for your PostgreSQL installation.
+
+```bash
+export ConnectionStrings__DefaultConnection="Host=/var/run/postgresql;Database=csbank;Username=$(id -un)"
+export Jwt__Secret="$(openssl rand -hex 32)"
+export Cors__Origins__0="https://localhost:5173"
+dotnet dev-certs https --trust
+dotnet run --project src/csbank.Api --launch-profile https
+```
+
+Open [Swagger](https://localhost:7137/swagger). Set the exact client origin or omit the
+CORS variable to disable cross-origin access. The development profile supplies the JWT
+issuer, audience and 15-minute expiry. Other environments require `Jwt__Issuer`,
+`Jwt__Audience` and `Jwt__ExpiryInMinutes` and reject plaintext HTTP. Configure HTTPS
+on Kestrel, including the connection from any reverse proxy. Keep signing keys stable in
+a secret store and rotate any previously committed credentials.
+
 # Project Status
 
 **Current Phase**
