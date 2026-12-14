@@ -14,7 +14,7 @@ public sealed class DepositQuery
         WHERE
             ad.account_number = @AccountNumber
         AND ad.customer_id = @customerId
-        AND @DepositValue > 0
+        AND @DepositValue > 0 AND ad.balance + @DepositValue < 100000000
         AND ad.account_status = 'Active'
         FOR UPDATE
     ),
