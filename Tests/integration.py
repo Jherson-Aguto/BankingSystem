@@ -58,3 +58,7 @@ deposit = dict(accountNumber=sender["accountNumber"], depositValue=100)
 call("deposits", b, 404, json=deposit)
 call("deposits", a, 400, json={**deposit, "depositValue": 0.00001})
 call("deposits", a, json=deposit)
+transfer = dict(accountNumber=sender["accountNumber"], recipientAccountNumber=recipient["accountNumber"],
+                transferFundValue=30)
+call("transfers", b, 404, json=transfer)
+call("transfers", a, 404, json={**transfer, "transferFundValue": 101})
