@@ -40,6 +40,18 @@ Use three-letter currency codes and amounts with up to four decimal places. Page
 Transfers return the sender's transaction only. Deposits simulate funding for learning purposes.
 This project is unsuitable for real funds.
 
+## Verify
+
+```bash
+dotnet test
+Tests/integration.sh
+```
+
+The integration suite uses the Debug build from the first command, Python 3 with
+`requests`, OpenSSL and local PostgreSQL client tools. It creates and drops a random test
+database using the local database owner. It checks the grant script's syntax but does
+not verify effective permissions under a separate runtime login.
+
 # Project Status
 
 **Current Phase**
