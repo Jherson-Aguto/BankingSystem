@@ -21,6 +21,14 @@ builder.Services.AddRateLimiter(options =>
         }));
 });
 
+var origins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [];
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy => policy.WithOrigins(origins)
+        .WithMethods("GET", "POST", "PATCH")
+        .WithHeaders("Authorization", "Content-Type"));
+});
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddControllers();
 builder.Services.AddExceptionHandler<ExceptionHandler>();
@@ -48,6 +56,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseCors();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
