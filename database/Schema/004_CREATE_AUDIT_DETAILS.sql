@@ -23,4 +23,4 @@ CREATE TABLE IF NOT EXISTS audit.audit_logs(
     user_agent VARCHAR(254)
 );
 
-ROLLBACK;
+COMMIT;
